@@ -1,0 +1,21 @@
+name: Ikdienas datu atjaunošana
+
+on:
+  schedule:
+    - cron: "15 3 * * *"   # katru dienu 03:15 UTC
+  workflow_dispatch:        # arī manuāli no GitHub
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Izsaukt atjaunošanas API
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          REFRESH_TOKEN: ${{ secrets.REFRESH_TOKEN }}
+        run: |
+          # Bezmaksas Render serviss pēc miega var prasīt ~1 minūti, tāpēc ir retry.
+          curl --fail --silent --show-error --max-time 300 \
+            --retry 3 --retry-delay 30 \
+            -X POST "$APP_URL/api/refresh" \
+            -H "X-Refresh-Token: $REFRESH_TOKEN"
