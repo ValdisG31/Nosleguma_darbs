@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Saglabātās vakances</h1>
+
+<form method="get" class="filters">
+  <select name="statuss">
+    <option value="">Visi statusi</option>
+    {% for s in statusi %}
+      <option value="{{ s }}" {% if s == statuss %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filtrēt</button>
+</form>
+
+{% for e in errors %}<div class="flash error">{{ e }}</div>{% endfor %}
+
+<ul class="list">
+  {% for sv, v in rows %}
+  <li>
+    <a href="{{ url_for('saglabata_rediget', sid=sv.id) }}"><strong>{{ v.nosaukums }}</strong></a>
+    <div class="meta">Statuss: {{ sv.statuss }} · saglabāts {{ sv.saglabats.strftime('%d.%m.%Y') }}</div>
+    {% if sv.piezime %}<div class="note">{{ sv.piezime }}</div>{% endif %}
+  </li>
+  {% else %}
+  <li>Nav saglabātu vakanču.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

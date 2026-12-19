@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="lv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Vakanču meklētājs{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <a class="brand" href="{{ url_for('vakances_saraksts') }}">Vakanču meklētājs</a>
+  <nav>
+    <a href="{{ url_for('vakances_saraksts') }}">Vakances</a>
+    <a href="{{ url_for('saglabatas_saraksts') }}">Saglabātās</a>
+    <a href="{{ url_for('atjaunot') }}">Atjaunot datus</a>
+  </nav>
+</header>
+<main>
+  {% for category, msg in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ category }}">{{ msg }}</div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

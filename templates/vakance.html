@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('vakances_saraksts') }}">← Atpakaļ uz sarakstu</a></p>
+<h1>{{ v.nosaukums }}</h1>
+
+<dl class="details">
+  <dt>Vakances Nr</dt><dd>{{ v.nr }}</dd>
+  <dt>Kategorija</dt><dd>{{ v.kategorija or "—" }}</dd>
+  <dt>Alga</dt><dd>{{ v.alga_no|eur }} – {{ v.alga_lidz|eur }} EUR</dd>
+  <dt>Slodze</dt><dd>{{ v.slodze or "—" }}</dd>
+  <dt>Darba laiks</dt><dd>{{ v.darba_laiks or "—" }}</dd>
+  <dt>Darba stundas nedēļā</dt><dd>{{ v.stundas_nedela or "—" }}</dd>
+  <dt>Vieta</dt><dd>{{ v.vieta or "—" }}</dd>
+  <dt>Pieteikties līdz</dt><dd>{{ v.pieteikties_lidz or "—" }}</dd>
+  <dt>Atjaunināts</dt><dd>{{ v.aktualizets or "—" }}</dd>
+  <dt>Avots (CVVP)</dt>
+  <dd>{% if v.saite %}<a href="{{ v.saite }}" rel="noopener">{{ v.saite }}</a>{% else %}—{% endif %}</dd>
+</dl>
+
+{% if saglabata %}
+  <p>Vakance jau ir saglabāta. <a href="{{ url_for('saglabata_rediget', sid=saglabata.id) }}">Rediģēt piezīmi un statusu</a></p>
+{% else %}
+  <form method="post" action="{{ url_for('saglabat', vid=v.id) }}">
+    <button type="submit">Saglabāt vakanci</button>
+  </form>
+{% endif %}
+{% endblock %}

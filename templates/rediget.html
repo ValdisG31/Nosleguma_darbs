@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<p><a href="{{ url_for('saglabatas_saraksts') }}">← Saglabātās vakances</a></p>
+<h1>{{ v.nosaukums }}</h1>
+<p class="meta">Vakances Nr {{ v.nr }} · <a href="{{ url_for('vakance_skats', vid=v.id) }}">skatīt vakanci</a></p>
+
+{% for e in errors %}<div class="flash error">{{ e }}</div>{% endfor %}
+
+<form method="post" class="stack">
+  <label>Statuss
+    <select name="statuss">
+      {% for s in statusi %}
+        <option value="{{ s }}" {% if s == statuss %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Piezīme (līdz 500 rakstzīmēm)
+    <textarea name="piezime" rows="5">{{ piezime }}</textarea>
+  </label>
+  <button type="submit">Saglabāt izmaiņas</button>
+</form>
+
+<form method="post" action="{{ url_for('saglabata_dzest', sid=sv.id) }}"
+      onsubmit="return confirm('Noņemt no saglabātajām?');" class="stack">
+  <button type="submit" class="danger">Noņemt no saglabātajām</button>
+</form>
+{% endblock %}

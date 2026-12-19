@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Datu atjaunošana</h1>
+<p>Ielādē jaunāko NVA CSV un atjauno vakanču tabulu. Saglabātās vakances netiek dzēstas.</p>
+<form method="post" class="stack">
+  <label>Piekļuves kods
+    <input type="password" name="token" required autocomplete="off">
+  </label>
+  <button type="submit">Atjaunot tagad</button>
+</form>
+{% endblock %}

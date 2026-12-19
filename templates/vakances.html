@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Vakances</h1>
+
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Nosaukums vai Vakances Nr">
+  <select name="kategorija">
+    <option value="">Visas kategorijas</option>
+    {% for k in kategorijas %}
+      <option value="{{ k }}" {% if k == kategorija %}selected{% endif %}>{{ k }}</option>
+    {% endfor %}
+  </select>
+  <input type="number" name="min_alga" value="{{ min_alga_raw }}" min="0" step="1" placeholder="Min. alga (EUR)">
+  <button type="submit">Meklēt</button>
+</form>
+
+{% for e in errors %}<div class="flash error">{{ e }}</div>{% endfor %}
+
+<p class="meta">Rādīti {{ vakances|length }} ieraksti (maksimāli 200).</p>
+
+<ul class="list">
+  {% for v in vakances %}
+  <li>
+    <a href="{{ url_for('vakance_skats', vid=v.id) }}"><strong>{{ v.nosaukums }}</strong></a>
+    <div class="meta">{{ v.vieta or "—" }}{% if v.kategorija %} · {{ v.kategorija }}{% endif %}</div>
+    <div class="meta">Alga: {{ v.alga_no|eur }}–{{ v.alga_lidz|eur }} EUR · pieteikties līdz {{ v.pieteikties_lidz or "—" }}</div>
+  </li>
+  {% else %}
+  <li>Nekas nav atrasts. Pamēģini citu meklēšanas vaicājumu.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
