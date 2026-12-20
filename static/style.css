@@ -30,4 +30,6 @@ button.danger { background: #b3261e; }
 @media (max-width: 600px) {
   .details { grid-template-columns: 1fr; }
   .details dt { margin-top: 8px; }
+  /* Telefonā meklēšanas josla aizsegtu ekrānu, tāpēc tā nepaliek pielipusi */
+  .filters { position: static; box-shadow: none; }
 }
