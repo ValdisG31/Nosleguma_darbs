@@ -11,6 +11,8 @@ flowchart LR
     C["Claude (claude.ai)"]
   end
 
+  Dev["Izstrādātājs (dators)<br/>kods un MI aģents<br/>git commit + git push"]
+
   subgraph GitHub["GitHub: ValdisG31/Nosleguma_darbs"]
     R["Kods (zars main)"]
     GA["GitHub Actions<br/>ikdienas cron 03:15 UTC"]
@@ -29,6 +31,7 @@ flowchart LR
 
   UR["data.gov.lv<br/>UR register.csv (CC0)"]
 
+  Dev -- "git push (kods)" --> R
   R -- "push: automātiskā izvietošana" --> W
   R -- "push: automātiskā izvietošana" --> M
   GA -- "POST /api/refresh<br/>X-Refresh-Token" --> W
@@ -42,7 +45,7 @@ flowchart LR
   UR -. "manuāli sagatavots:<br/>data/darba_deveji_ur.csv (55)" .-> R
 ```
 
-Legenda: cieta līnija ir automātisks datu vai pieprasījumu ceļš. Punktēta līnija ir vienreizējs manuāls process.
+Legenda: cieta līnija ir automātisks datu vai pieprasījumu ceļš. Punktēta līnija ir vienreizējs manuāls process. Kods nonāk Render tikai caur GitHub: izstrādātājs (vai MI aģents) veic commit un push, un Render automātiski izvieto jauno versiju.
 
 Abi servisi lieto **vienu un to pašu datubāzi**, tāpēc lapa un Claude redz vienus datus.
 
