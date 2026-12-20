@@ -1,4 +1,10 @@
 {% extends "base.html" %}
+{% block head %}
+{% if v.lat is not none %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% endif %}
+{% endblock %}
 {% block content %}
 <p><a href="{{ url_for('vakances_saraksts') }}">← Atpakaļ uz sarakstu</a></p>
 <h1>{{ v.nosaukums }}</h1>
@@ -18,6 +24,22 @@
   <dt>Avots (CVVP)</dt>
   <dd>{% if v.saite %}<a href="{{ v.saite }}" rel="noopener">{{ v.saite }}</a>{% else %}—{% endif %}</dd>
 </dl>
+
+{% if v.lat is not none %}
+  <h2>Karte</h2>
+  <div id="karte" style="height:300px;border-radius:8px"></div>
+  <p class="meta">
+    {% if v.geo_precizitate == 'adrese' %}Rādīta adrese kartē.{% else %}Precīza adrese nav atrasta, rādīta pilsēta vai novads.{% endif %}
+    Karte: © OpenStreetMap.
+  </p>
+  <script>
+    var m = L.map('karte').setView([{{ v.lat }}, {{ v.lng }}], {{ 16 if v.geo_precizitate == 'adrese' else 12 }});
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap'}).addTo(m);
+    L.marker([{{ v.lat }}, {{ v.lng }}]).addTo(m).bindPopup({{ v.vieta|tojson }});
+  </script>
+{% elif v.vieta %}
+  <p class="meta">Kartē adrese nav atrasta. Mēģini vēlreiz vēlāk.</p>
+{% endif %}
 
 {% if saglabata %}
   <p>Vakance jau ir saglabāta. <a href="{{ url_for('saglabata_rediget', sid=saglabata.id) }}">Rediģēt piezīmi un statusu</a></p>

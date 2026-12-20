@@ -3,7 +3,7 @@ import os
 from datetime import date, datetime, timezone
 
 from dotenv import load_dotenv
-from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, event, inspect, text
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 load_dotenv()
@@ -60,6 +60,11 @@ class Vakance(Base):
     pieteikties_lidz: Mapped[date | None] = mapped_column(Date)
     vieta: Mapped[str | None] = mapped_column(String(400))
     saite: Mapped[str | None] = mapped_column(String(500))
+    # Ģeogrāfiskā atrašanās (no Nominatim, saglabājas pēc pirmā skatīšanas)
+    lat: Mapped[float | None] = mapped_column(Float)
+    lng: Mapped[float | None] = mapped_column(Float)
+    geo_precizitate: Mapped[str | None] = mapped_column(String(20))
+    geo_meklets: Mapped[bool] = mapped_column(Boolean, default=False)
 
     saglabata: Mapped["SaglabataVakance | None"] = relationship(
         back_populates="vakance", cascade="all, delete-orphan", uselist=False
@@ -88,6 +93,14 @@ def init_db() -> None:
     Base.metadata.create_all(engine)
     # Vienkārša migrācija: create_all nepievieno kolonnas esošām tabulām.
     cols = {c["name"] for c in inspect(engine).get_columns("vakances")}
-    if "darba_devejs_nosaukums" not in cols:
-        with engine.begin() as conn:
-            conn.execute(text("ALTER TABLE vakances ADD COLUMN darba_devejs_nosaukums VARCHAR(400)"))
+    add = {
+        "darba_devejs_nosaukums": "VARCHAR(400)",
+        "lat": "FLOAT",
+        "lng": "FLOAT",
+        "geo_precizitate": "VARCHAR(20)",
+        "geo_meklets": "BOOLEAN DEFAULT FALSE",
+    }
+    with engine.begin() as conn:
+        for name, ddl in add.items():
+            if name not in cols:
+                conn.execute(text(f"ALTER TABLE vakances ADD COLUMN {name} {ddl}"))

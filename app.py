@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import joinedload
 
 from db import STATUSI, SaglabataVakance, SessionLocal, Vakance, init_db
+from geo import geocode_vieta
 from importer import refresh_data
 
 PIEZIME_MAX = 500
@@ -88,6 +89,17 @@ def vakance_skats(vid):
         v = s.get(Vakance, vid)
         if v is None:
             abort(404)
+        if v.vieta and not v.geo_meklets:
+            # Ģeokodē vienreiz; ja serviss nav sasniedzams, mēģinās nākamajā reizē.
+            try:
+                res = geocode_vieta(v.vieta)
+                if res:
+                    v.lat, v.lng, v.geo_precizitate = res
+                v.geo_meklets = True
+                s.commit()
+            except Exception:
+                app.logger.exception("Ģeokodēšana neizdevās")
+                s.rollback()
         saglabata = s.scalars(
             select(SaglabataVakance).where(SaglabataVakance.vakance_id == vid)
         ).first()
