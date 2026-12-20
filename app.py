@@ -62,19 +62,22 @@ def vakances_saraksts():
             .order_by(Vakance.kategorija)
         ).all()
 
-        stmt = select(Vakance)
+        filtrs = select(Vakance)
         if q:
-            stmt = stmt.where(or_(func.upper(Vakance.nosaukums).like(f"%{q.upper()}%"), Vakance.nr == q))
+            filtrs = filtrs.where(or_(func.upper(Vakance.nosaukums).like(f"%{q.upper()}%"), Vakance.nr == q))
         if kategorija:
-            stmt = stmt.where(Vakance.kategorija == kategorija)
+            filtrs = filtrs.where(Vakance.kategorija == kategorija)
         if min_alga is not None:
-            stmt = stmt.where(Vakance.alga_lidz >= min_alga)
-        stmt = stmt.order_by(Vakance.aktualizets.desc(), Vakance.id).limit(200)
-        vakances = s.scalars(stmt).all()
+            filtrs = filtrs.where(Vakance.alga_lidz >= min_alga)
+        kopa = s.scalar(select(func.count()).select_from(filtrs.subquery()))
+        vakances = s.scalars(
+            filtrs.order_by(Vakance.aktualizets.desc(), Vakance.id).limit(200)
+        ).all()
 
         return render_template(
             "vakances.html",
             vakances=vakances,
+            kopa=kopa,
             kategorijas=kategorijas,
             q=q,
             kategorija=kategorija,
@@ -150,7 +153,7 @@ def saglabatas_saraksts():
         if statuss:
             stmt = stmt.where(SaglabataVakance.statuss == statuss)
         rows = [(sv, sv.vakance) for sv in s.scalars(stmt).unique().all()]
-        return render_template("saglabatas.html", rows=rows, statuss=statuss,
+        return render_template("saglabatas.html", rows=rows, kopa=len(rows), statuss=statuss,
                                statusi=STATUSI, errors=errors)
 
 

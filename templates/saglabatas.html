@@ -14,6 +14,8 @@
 
 {% for e in errors %}<div class="flash error">{{ e }}</div>{% endfor %}
 
+<p class="meta"><strong>Kopā saglabātas vakances: {{ kopa }}</strong>{% if statuss %} (statuss: {{ statuss }}){% endif %}</p>
+
 <ul class="list">
   {% for sv, v in rows %}
   <li>

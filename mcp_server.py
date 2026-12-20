@@ -37,21 +37,27 @@ def _vakance(v: Vakance) -> dict:
 def meklet_vakanci(vaicajums: str, limit: int = 10) -> dict:
     """Meklē NVA vakances pēc amata nosaukuma vai tā daļas (vai pēc precīza Vakances_Nr).
     Lieto, kad lietotājs jautā par konkrētu profesiju, amatu vai vakanci.
-    Atgriež līdz 'limit' rezultātiem (1–50). Ja nekas nav atrasts, atgriež atrasts=false."""
+    Atgriež kopā_atrasts (visu atbilstošo skaits) un līdz 'limit' rezultātus (1–50).
+    Ja kopā_atrasts ir lielāks par atgriezti, pasaki lietotājam, ka redzama tikai daļa.
+    Ja nekas nav atrasts, atgriež atrasts=false."""
     q = (vaicajums or "").strip()[:100]
     if not q:
         return {"atrasts": False, "zinojums": "Vaicājums ir tukšs."}
     limit = max(1, min(int(limit), 50))
+    where = or_(func.upper(Vakance.nosaukums).like(f"%{q.upper()}%"), Vakance.nr == q)
     with SessionLocal() as s:
-        rows = s.scalars(
-            select(Vakance)
-            .where(or_(func.upper(Vakance.nosaukums).like(f"%{q.upper()}%"), Vakance.nr == q))
-            .order_by(Vakance.aktualizets.desc(), Vakance.id)
-            .limit(limit)
-        ).all()
-        if not rows:
+        kopa = s.scalar(select(func.count()).select_from(Vakance).where(where))
+        if not kopa:
             return {"atrasts": False, "zinojums": f"Vakance '{q}' nav atrasta."}
-        return {"atrasts": True, "skaits": len(rows), "rezultati": [_vakance(v) for v in rows]}
+        rows = s.scalars(
+            select(Vakance).where(where).order_by(Vakance.aktualizets.desc(), Vakance.id).limit(limit)
+        ).all()
+        return {
+            "atrasts": True,
+            "kopa_atrasts": kopa,
+            "atgriezti": len(rows),
+            "rezultati": [_vakance(v) for v in rows],
+        }
 
 
 @mcp.tool()

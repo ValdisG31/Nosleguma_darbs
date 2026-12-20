@@ -16,7 +16,7 @@
 
 {% for e in errors %}<div class="flash error">{{ e }}</div>{% endfor %}
 
-<p class="meta">Rādīti {{ vakances|length }} ieraksti (maksimāli 200).</p>
+<p class="meta">Atrasti kopā: {{ kopa }}. Rādīti: {{ vakances|length }}{% if kopa > vakances|length %} (rāda pirmos {{ vakances|length }}; precizē meklēšanu){% endif %}.</p>
 
 <ul class="list">
   {% for v in vakances %}
