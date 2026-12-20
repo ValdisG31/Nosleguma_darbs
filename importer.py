@@ -14,6 +14,13 @@ DATA_PATH = os.environ.get(
 )
 # Ja uzstādīts, atjaunošana lejupielādē CSV no šīs adreses; citādi lasa lokālo failu.
 DATA_URL = os.environ.get("DATA_CSV_URL", "")
+# Darba devēju nosaukumi no Uzņēmumu reģistra atvērtajiem datiem (CC0). Semikoli, kolonnas: regcode;nosaukums.
+EMPLOYER_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "darba_deveji_ur.csv")
+
+
+def _load_employer_names() -> dict:
+    with open(EMPLOYER_PATH, encoding="utf-8", newline="") as f:
+        return {r["regcode"].strip(): r["nosaukums"].strip() for r in csv.DictReader(f, delimiter=";")}
 
 
 def _text(v):
@@ -64,6 +71,7 @@ def refresh_data() -> int:
         if nr:
             rows[nr] = r
 
+    employers = _load_employer_names()
     with SessionLocal() as s:
         existing = {v.nr: v for v in s.scalars(select(Vakance)).all()}
         for nr, r in rows.items():
@@ -73,6 +81,7 @@ def refresh_data() -> int:
                 s.add(v)
             v.aktualizets = _date(r.get("Aktualizacijas_datums"))
             v.registracijas_nr = _text(r.get("Iestades_registracijas_numurs"))
+            v.darba_devejs_nosaukums = employers.get(v.registracijas_nr or "")
             v.nosaukums = _text(r.get("Vakances_nosaukums")) or "(bez nosaukuma)"
             v.kategorija = _text(r.get("Vakances_kategorija"))
             v.alga_no = _float(r.get("Alga_no"))

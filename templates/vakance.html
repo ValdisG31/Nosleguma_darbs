@@ -5,6 +5,8 @@
 
 <dl class="details">
   <dt>Vakances Nr</dt><dd>{{ v.nr }}</dd>
+  <dt>Darba devējs</dt><dd>{{ v.darba_devejs_nosaukums or "—" }}</dd>
+  <dt>Reģistrācijas nr.</dt><dd>{{ v.registracijas_nr or "—" }}</dd>
   <dt>Kategorija</dt><dd>{{ v.kategorija or "—" }}</dd>
   <dt>Alga</dt><dd>{{ v.alga_no|eur }} – {{ v.alga_lidz|eur }} EUR</dd>
   <dt>Slodze</dt><dd>{{ v.slodze or "—" }}</dd>

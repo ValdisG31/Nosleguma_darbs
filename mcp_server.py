@@ -18,6 +18,8 @@ def _vakance(v: Vakance) -> dict:
     return {
         "vakances_nr": v.nr,
         "nosaukums": v.nosaukums,
+        "darba_devejs": v.darba_devejs_nosaukums,
+        "registracijas_nr": v.registracijas_nr,
         "kategorija": v.kategorija,
         "alga_no": v.alga_no,
         "alga_lidz": v.alga_lidz,

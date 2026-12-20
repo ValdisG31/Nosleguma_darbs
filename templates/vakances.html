@@ -22,7 +22,7 @@
   {% for v in vakances %}
   <li>
     <a href="{{ url_for('vakance_skats', vid=v.id) }}"><strong>{{ v.nosaukums }}</strong></a>
-    <div class="meta">{{ v.vieta or "—" }}{% if v.kategorija %} · {{ v.kategorija }}{% endif %}</div>
+    <div class="meta">Darba devējs: {{ v.darba_devejs_nosaukums or ("reģ. nr. " ~ v.registracijas_nr if v.registracijas_nr else "—") }}{% if v.vieta %} · {{ v.vieta }}{% endif %}{% if v.kategorija %} · {{ v.kategorija }}{% endif %}</div>
     <div class="meta">Alga: {{ v.alga_no|eur }}–{{ v.alga_lidz|eur }} EUR · pieteikties līdz {{ v.pieteikties_lidz or "—" }}</div>
   </li>
   {% else %}

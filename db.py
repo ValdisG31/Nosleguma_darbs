@@ -3,7 +3,7 @@ import os
 from datetime import date, datetime, timezone
 
 from dotenv import load_dotenv
-from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, event
+from sqlalchemy import Date, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, event, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 load_dotenv()
@@ -15,7 +15,7 @@ STATUSI = ("jauna", "izskatita", "pieteikusies", "noraidita")
 
 
 def _db_url() -> str:
-    url = os.environ.get("DATABASE_URL", _DEFAULT_DB)
+    url = os.environ.get("DATABASE_URL") or _DEFAULT_DB  # tukšs DATABASE_URL = lokālais SQLite
     # Render dod "postgres://" vai "postgresql://"; SQLAlchemy vajag psycopg draiveri.
     for prefix in ("postgres://", "postgresql://"):
         if url.startswith(prefix):
@@ -49,6 +49,7 @@ class Vakance(Base):
     nr: Mapped[str] = mapped_column(String(40), unique=True, index=True)  # Vakances_Nr
     aktualizets: Mapped[date | None] = mapped_column(Date)
     registracijas_nr: Mapped[str | None] = mapped_column(String(40))
+    darba_devejs_nosaukums: Mapped[str | None] = mapped_column(String(400))  # no UR atvērtajiem datiem
     nosaukums: Mapped[str] = mapped_column(String(300), index=True)
     kategorija: Mapped[str | None] = mapped_column(String(200), index=True)
     alga_no: Mapped[float | None] = mapped_column(Float)
@@ -85,3 +86,8 @@ class SaglabataVakance(Base):
 
 def init_db() -> None:
     Base.metadata.create_all(engine)
+    # Vienkārša migrācija: create_all nepievieno kolonnas esošām tabulām.
+    cols = {c["name"] for c in inspect(engine).get_columns("vakances")}
+    if "darba_devejs_nosaukums" not in cols:
+        with engine.begin() as conn:
+            conn.execute(text("ALTER TABLE vakances ADD COLUMN darba_devejs_nosaukums VARCHAR(400)"))
